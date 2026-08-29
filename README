@@ -1,0 +1,108 @@
+A small API for a task tracker
+
+# Provided Specs
+
+A task should have:
+• an id
+• a title (required)
+• an optional description
+• a status: todo, in_progress, or done
+• a created_at timestamp
+
+Functionality: 
+  creating a task
+  listing tasks (with the ability to filter by status)
+  updating a task's status
+    ! updating a task's title and description
+  deleting a task
+
+Requirements:
+• Basic validation — a task shouldn't be creatable without 
+a title (a title that's empty or just whitespace should be rejected too)
+and status should only accept the three values above
+Return sensible errors when
+something's wrong.
+
+• Updating or deleting a task id that doesn't exist should return a clear error response, not a crash and not a silent success.
+
+• Listing with an unrecognized status value (something outside todo/in_progress/done) should return an error rather than quietly coming back with an empty list.
+
+• A handful of tests
+
+• A short README covering how to run it
+plus a couple sentences on any trade-offs you made.
+
+• In-memory storage or something lightweight like SQLite is fine
+
+
+# How to Run
+
+## Testing
+
+I set up a simplt suite that uses pytest
+
+```bash
+pip install pytest
+```
+
+ You can run all the tests with:
+
+```bash
+python -m pytest test.py
+```
+
+This runs all tests that verify the TaskManager functionality:
+- Task creation and validation
+- Task listing and filtering by status
+- Task updates with validation
+- Task deletion
+- Error handling for invalid operations
+
+## Using the API
+
+```python
+from task_manager import TaskManager
+
+# create a manager 
+# uses SQLite in memory as suggested by specs by default
+# could be easily configured to other backends in the future
+manager = TaskManager()
+
+# create a task
+task = manager.create_task("TITLE EXAMPLE: Get hired!", 
+                           "DESCRIPTION EXAMPLE: Apply, crush the take home tech, be yourself in the interview.")
+
+# list all tasks
+all_tasks = manager.list_tasks()
+
+# list tasks, filtered by status
+todo_tasks = manager.list_tasks(status="todo")
+
+# update a task's status
+updated = manager.update_task(task.id, status="in_progress")
+
+# update a task's title and/or description
+updated = manager.update_task(task.id, title="new title", description="new desc")
+
+# delete a task
+deleted = manager.delete_task(task.id)
+
+# use file-based storage instead of in-memory
+file_manager = TaskManager(db_path="tasks.db")
+```
+
+# Trade-offs
+
+**Updating Tasks**: I added implementation for updating a task's title and description, because users may want to edit them and they are not critical to the system. The ID is obviously immutable and making it otherwise would break the system. I chose to keep the timestamp immutable, too, becauase I felt that future functionality (selecting by creation date or setting deadlines) would rely on consistant time stamps.
+
+**SQLite vs. In-Memory List**: The implementation uses SQLite (as recommended by the specs) for all storage and has an in-memory database as the default. A simple alternative for this demo would be keeping tasks in a Python list. SQLite provides a more realistic database interaction and better persistence options for production use, though it adds slight overhead for small test datasets. The in-memory mode is fast for testing while allowing easy migration to file-based storage or larger storage solutions in the future.
+
+**Immutable Task Returns**: Task objects returned are constructed fresh from database rows each time. This way callers can't accidentally mutate data without going through the manager and should be more transparent for users. It prioritizes data consistency at the cost of object identity.
+
+
+###### THANK YOU!
+
+Thanks for taking the time to review this take home tech, I look forward to hearing from you!
+
+- Dane
+
